@@ -1,0 +1,8 @@
+.DS_Store
+._*
+*.bak*
+*.before-*
+*.nullmoth-*
+opencore-*.txt
+*.app/
+__pycache__/
