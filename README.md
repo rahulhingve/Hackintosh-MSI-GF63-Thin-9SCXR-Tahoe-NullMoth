@@ -46,6 +46,7 @@ OpenCore EFI, documented post-install fixes, and native hardware brightness util
 | **Fast Boot / Internal Display On** | ✅ Working | Fixed `2m 15s` black-screen delay using `nvrmsettle=10000` (was waiting 100s on muxless Turing BAR1) |
 | **Intel UHD 630 (iGPU)** | ✅ Working | Metal 3, 1536 MB, internal `1920x1080` eDP |
 | **NVIDIA GTX 1650 Max-Q (dGPU)** | ✅ Working | **4 GB VRAM, Metal 4** via **NullMoth 3.4.1** + `NMTrust` *(headless/compute GPU — About This Mac shows UHD 630 because eDP & HDMI are wired to iGPU)* |
+| **Adobe Premiere Pro (GPU)** | ✅ Verified Working | Confirmed via **Activity Monitor → GPU History**: **GTX 1650 Max-Q** actively spikes during timeline playback/editing *(see screenshot below)* |
 | **External HDMI Video** | ✅ Working | Tested on **`G25F2A` at `1920x1080 @ 120Hz`** via `con2`, `busId=02`, `flags=87010000` |
 | **Internal Speakers, Mic & Line-In** | ✅ Working | **`SimpleHDA v1.0.3`** (`shdaid=29`, `nmxaudio=0`, `alcdelay=1000`, `shda-lang=en`) — no root patch, preserves `NMTrust` |
 | **3.5mm Headphone Jack** | ✅ Worked on NMXAudio | Confirmed on `NMXAudio` (`Left Analog`). Needs quick re-test on `SimpleHDA` (`shdaid=29`). |
@@ -69,13 +70,20 @@ OpenCore EFI, documented post-install fixes, and native hardware brightness util
 ### Untested
 - Sleep / Wake (including dGPU power LED behavior — red = dGPU on, white = dGPU off)
 - Battery drain benchmarks with GTX 1650 enabled vs iGPU-only
-- DaVinci Resolve / Blender / Final Cut Pro GTX 1650 Metal 4 rendering & H.264/HEVC encode
+- DaVinci Resolve / Blender / Final Cut Pro GTX 1650 Metal 4 rendering & H.264/HEVC encode *(Adobe Premiere Pro GPU activity is verified!)*
 - NullMoth **Hybrid laptop mode** (`nmhybrid=1` / `NMIntelFB`)
 - AirDrop / Continuity / Handoff (not expected with `itlwm` + HeliPort)
 - USB 3.x / Type-C port speeds & mapping (`UTBDefault.kext` currently used)
 - Bluetooth audio / pairing stability on macOS 26 (`-ibtcompatbeta` + `IntelBTPatcher` enabled)
 - 3.5mm headphone jack + mic switch under `SimpleHDA` (`shdaid=29`)
 - External monitor DDC/CI brightness control
+
+---
+
+## Verified GPU Proof (Adobe Premiere Pro)
+Activity Monitor → GPU History showing **NVIDIA GeForce GTX 1650 with Max-Q Design** actively spiking during editing alongside the built-in Intel UHD 630 (`Intel® KBL Unknown`):
+
+![GTX 1650 Max-Q GPU History](docs/gpu-history-gtx1650.jpg)
 
 ---
 
