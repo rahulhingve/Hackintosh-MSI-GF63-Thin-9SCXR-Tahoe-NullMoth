@@ -42,18 +42,19 @@ OpenCore EFI, documented post-install fixes, and native hardware brightness util
 ### Working
 | Feature | Status | Details |
 |---|---|---|
-| **Boot & OS** | ✅ Working | macOS 26.7.4 Tahoe (`MacBookPro16,1`), OpenCore `DBG-109-2026-10-21` |
+| **Boot & OS** | ✅ Working | macOS 26.7.4 Tahoe (`MacBookPro16,1`), OpenCore `DBG-109-2026-10-21` — **USB-free internal SSD boot (`disk0s1`) verified** |
 | **Fast Boot / Internal Display On** | ✅ Working | Fixed `2m 15s` black-screen delay using `nvrmsettle=10000` (was waiting 100s on muxless Turing BAR1) |
 | **Intel UHD 630 (iGPU)** | ✅ Working | Metal 3, 1536 MB, internal `1920x1080` eDP |
 | **NVIDIA GTX 1650 Max-Q (dGPU)** | ✅ Working | **4 GB VRAM, Metal 4** via **NullMoth 3.4.1** + `NMTrust` *(headless/compute GPU — About This Mac shows UHD 630 because eDP & HDMI are wired to iGPU)* |
 | **Adobe Premiere Pro (GPU)** | ✅ Verified Working | Confirmed via **Activity Monitor → GPU History**: **GTX 1650 Max-Q** actively spikes during timeline playback/editing *(see screenshot below)* |
 | **External HDMI Video** | ✅ Working | Tested on **`G25F2A` at `1920x1080 @ 120Hz`** via `con2`, `busId=02`, `flags=87010000` |
 | **Internal Speakers, Mic & Line-In** | ✅ Working | **`SimpleHDA v1.0.3`** (`shdaid=29`, `nmxaudio=0`, `alcdelay=1000`, `shda-lang=en`) — no root patch, preserves `NMTrust` |
+| **AirPods Pro (Bluetooth Audio)** | ✅ Verified Working | Apple Music (**Dolby Atmos**), battery %, **Listening Modes** (Off / Transparency / Adaptive / Noise Cancellation), **Conversation Awareness**, and media controls *(see screenshot below)* |
 | **3.5mm Headphone Jack** | ✅ Worked on NMXAudio | Confirmed on `NMXAudio` (`Left Analog`). Needs quick re-test on `SimpleHDA` (`shdaid=29`). |
 | **Built-in Display Brightness** | ✅ Working via `PanelLight` | Native Control Center slider is greyed out on Tahoe `26.7.4`; [**`PanelLight.app`**](PanelLight/README.md) drives real hardware `bklt` PWM (`5%–100%` slider, HUD, **`⌥F9`/`⌥F10`** & **`⌃⌥-`/`⌃⌥=`**) |
 | **Volume Keys** | ✅ Working | Active once audio output devices exist |
-| **Webcam** | ✅ Working | Detected natively (`SunplusIT 5986:211B`). Image is slightly dull/low-light (normal UVC webcam behavior without OEM tuning app) |
-| **Wi-Fi** | ✅ Working | `itlwm.kext` (2.3.0) + HeliPort app |
+| **Webcam** | ✅ Fixed & Working | `SunplusIT 5986:211B` was very dark indoors because macOS defaulted `auto-exposure-priority=0`. Fixed permanently via [**`WebcamFix/`**](WebcamFix/README.md) (`auto-exposure-priority=1` using `uvc-util` + LaunchAgent). |
+| **Wi-Fi** | ✅ Working | `itlwm.kext` (2.3.0) + HeliPort app *(see [UxPlay `v1.74-macos`](https://github.com/rahulhingve/UxPlay/releases/tag/v1.74-macos) for AirPlay screen mirroring over LAN)* |
 | **Ethernet** | ✅ Working | `RealtekRTL8111.kext` (2.4.2) |
 | **Keyboard & Trackpad** | ✅ Working | `VoodooPS2Controller` (2.3.8) + `VoodooI2C` (2.9.1) + `VoodooI2CHID` |
 | **Code Signing (`NMTrust`)** | ✅ Enabled | Keeps macOS code signing on while allowing NullMoth driver files to load |
@@ -64,6 +65,8 @@ OpenCore EFI, documented post-install fixes, and native hardware brightness util
 | **HDMI Monitor Audio (`G25F2A`)** | ❌ Not Working (Paused) | `FB2` reports `fIsHDMI=1, fEnableAudio=1, audio-codec-info=<02010600>` and `hda-gfx="onboard-1"` + `alctcsel=1` are set on both `IGPU` & `HDEF`, yet `AppleHDAController`'s `CodecList` only sees `Address 0` (`ALC235`), never `Address 2` (`8086:280B`). See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md). |
 | **Native Control Center Brightness Slider** | ❌ Greyed Out | `corebrightnessd` fails to create `DSIICDevice` on Tahoe `26.7.4`, and `IODisplayParameters` only exposes `bklt` (not `brightness`). See [acidanthera/bugtracker #2560](https://github.com/acidanthera/bugtracker/issues/2560) and [PanelLight/README.md](PanelLight/README.md). |
 | **Native MSI Fn Brightness Keys** | ⚠️ Blocked by OS slider | `SSDT-MSI-FNKEY.aml` (`e077=6b`, `e078=71`) and `BrightnessKeys.kext` are loaded, but macOS `DisplayServices` refuses brightness changes. Use `PanelLight` hotkeys **`⌥F9`/`⌥F10`** instead. |
+| **Built-in Webcam Portrait Blur (`f` icon)** | ❌ Not Supported (Apple limit) | Even on a real Intel `MacBookPro16,1`, macOS does **not** enable Portrait Mode / background blur on the built-in 720p camera (requires Apple Silicon Neural Engine). |
+| **iPhone Continuity Camera** | ❌ Black Screen | iPhone appears in camera list via Bluetooth/iCloud discovery, but wireless video streaming requires **AWDL**, which `itlwm.kext` does not provide — FaceTime shows a black screen. |
 | **`NMXAudio` Internal Speakers** | ❌ Silent (Replaced) | `NMXAudio 1.0.0` (bundled with NullMoth 3.4.1) plays fine on 3.5mm jack (`Left Analog`), but leaves built-in speakers silent (missing MSI `ALC235` EAPD/amp init) and timed out on HDMI `address 2`. Replaced cleanly by `SimpleHDA v1.0.3` + `nmxaudio=0`. |
 | **NullMoth `NVRM` Boot Guard Warning** | ⚠️ Watch out | Because GTX 1650 has `0` direct displays (muxless Optimus), `NVRM` logs `boot guard: start 2 without a display`. Still running fine on `26.7.4`, but monitor `system_profiler SPDisplaysDataType`. |
 
@@ -74,16 +77,23 @@ OpenCore EFI, documented post-install fixes, and native hardware brightness util
 - NullMoth **Hybrid laptop mode** (`nmhybrid=1` / `NMIntelFB`)
 - AirDrop / Continuity / Handoff (not expected with `itlwm` + HeliPort)
 - USB 3.x / Type-C port speeds & mapping (`UTBDefault.kext` currently used)
-- Bluetooth audio / pairing stability on macOS 26 (`-ibtcompatbeta` + `IntelBTPatcher` enabled)
+- Bluetooth audio / pairing stability on macOS 26 *(AirPods Pro verified working! Other BT devices untested)*
 - 3.5mm headphone jack + mic switch under `SimpleHDA` (`shdaid=29`)
 - External monitor DDC/CI brightness control
 
 ---
 
-## Verified GPU Proof (Adobe Premiere Pro)
+## Verified Proof Screenshots
+
+### Adobe Premiere Pro (GPU)
 Activity Monitor → GPU History showing **NVIDIA GeForce GTX 1650 with Max-Q Design** actively spiking during editing alongside the built-in Intel UHD 630 (`Intel® KBL Unknown`):
 
 ![GTX 1650 Max-Q GPU History](docs/gpu-history-gtx1650.jpg)
+
+### AirPods Pro + Apple Music (Dolby Atmos)
+Verified Bluetooth audio playback (**Dolby Atmos**), battery percentage, **Listening Modes** (Off / Transparency / Adaptive / Noise Cancellation), **Conversation Awareness**, and media controls:
+
+![AirPods Pro Apple Music Dolby Atmos](docs/airpods-pro-music.jpg)
 
 ---
 
@@ -118,6 +128,7 @@ Activity Monitor → GPU History showing **NVIDIA GeForce GTX 1650 with Max-Q De
 ```text
 -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta revpatch=sbvmm nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth gfxrst=4 -noDC9 igfxonln=1 agdpmod=vit9696 igfxfw=2 igfxagdc=0 -igfxcdc -igfxdbeo nvrmsettle=10000 nmxaudio=0 shdaid=29 shda-lang=en alcdelay=1000 alctcsel=1 -igfxblr
 ```
+*(Optional later toggle in `1401.app`: `nvrtd3=1` for idle GPU deep sleep.)*
 
 ---
 
