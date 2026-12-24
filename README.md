@@ -53,7 +53,7 @@ OpenCore EFI, documented post-install fixes, and native hardware brightness util
 | **3.5mm Headphone Jack** | ✅ Worked on NMXAudio | Confirmed on `NMXAudio` (`Left Analog`). Needs quick re-test on `SimpleHDA` (`shdaid=29`). |
 | **Built-in Display Brightness** | ✅ Working via `PanelLight` | Native Control Center slider is greyed out on Tahoe `26.7.4`; [**`PanelLight.app`**](PanelLight/README.md) drives real hardware `bklt` PWM (`5%–100%` slider, HUD, **`⌥F9`/`⌥F10`** & **`⌃⌥-`/`⌃⌥=`**) |
 | **Volume Keys** | ✅ Working | Active once audio output devices exist |
-| **Webcam** | ✅ Fixed & Working | `SunplusIT 5986:211B` was very dark indoors because macOS defaulted `auto-exposure-priority=0`. Fixed permanently via [**`WebcamFix/`**](WebcamFix/README.md) (`auto-exposure-priority=1` using `uvc-util` + LaunchAgent). |
+| **Webcam** | ✅ Fixed & Working | `SunplusIT 5986:211B` was very dark indoors because macOS defaulted `auto-exposure-priority=0` (and MSI `Fn+F6` resets it). Fixed permanently via [**`WebcamFix/`**](WebcamFix/README.md) (`webcam-watch` 0% CPU IOKit daemon re-applies `auto-exposure-priority=1` instantly on boot, wake & `Fn+F6`). |
 | **Wi-Fi** | ✅ Working | `itlwm.kext` (2.3.0) + HeliPort app *(see [UxPlay `v1.74-macos`](https://github.com/rahulhingve/UxPlay/releases/tag/v1.74-macos) for AirPlay screen mirroring over LAN)* |
 | **Ethernet** | ✅ Working | `RealtekRTL8111.kext` (2.4.2) |
 | **Keyboard & Trackpad** | ✅ Working | `VoodooPS2Controller` (2.3.8) + `VoodooI2C` (2.9.1) + `VoodooI2CHID` |
